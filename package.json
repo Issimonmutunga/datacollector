@@ -1,0 +1,20 @@
+{
+  "name": "fastmapper",
+  "private": true,
+  "version": "0.1.0",
+  "description": "FastMapper — field data collection with smart autocomplete and scan-to-fill",
+  "workspaces": [
+    "packages/*",
+    "server",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.0",
+    "vitest": "^3.2.0"
+  }
+}
