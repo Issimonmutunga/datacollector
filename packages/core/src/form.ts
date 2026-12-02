@@ -1,7 +1,7 @@
 /**
- * FastMapper form model + XLSForm (subset) parser.
+ * fastmapper form model + XLSForm (subset) parser.
  *
- * XLSForm is the lingua franca of ODK / KoboToolbox / SurveyCTO, so FastMapper
+ * XLSForm is the lingua franca of ODK / KoboToolbox / SurveyCTO, so fastmapper
  * reads it natively. The app reads the .xlsx with SheetJS and hands the sheet
  * rows to `parseXlsForm`. This covers the field types and columns that matter
  * for collection + autocomplete + scanning; full XPath (relevant / constraint /

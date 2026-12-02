@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "FastMapper",
+    "name": "fastmapper",
     "slug": "fastmapper",
     "scheme": "fastmapper",
     "version": "0.1.0",
@@ -23,7 +23,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "FastMapper uses the camera to scan documents, labels and meters and fill your form for you."
+          "cameraPermission": "fastmapper uses the camera to scan documents, labels and meters and fill your form for you."
         }
       ]
     ],

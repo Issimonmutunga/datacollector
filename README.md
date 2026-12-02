@@ -1,9 +1,9 @@
-# FastMapper
+# fastmapper
 
-**Field data collection that does the typing for you.** FastMapper is an offline-first mobile data collector (ODK / KoboToolbox class) built around one goal: fewer taps and keystrokes per record.
+**Field data collection that does the typing for you.** fastmapper is an offline-first mobile data collector (ODK / KoboToolbox class) built around one goal: fewer taps and keystrokes per record.
 
 - **Smart autocomplete (free)** — every question predicts its answer from the collector's own history, from other answers in the record (village → ward → county, household carry-forward), and from typo-tolerant, multilingual search over choice lists of 100k+ rows.
-- **Scan to fill (FastMapper Pro)** — photograph an ID card, paper form, meter or label. FastMapper reads it **on the phone, offline**, fills the form, and asks the collector to check only the answers it isn't sure about (green / amber / red), showing where each answer came from.
+- **Scan to fill (fastmapper Pro)** — photograph an ID card, paper form, meter or label. fastmapper reads it **on the phone, offline**, fills the form, and asks the collector to check only the answers it isn't sure about (green / amber / red), showing where each answer came from.
 - **Drop-in for existing teams** — reads **XLSForm** and submits over **OpenRosa** to ODK Central / KoboToolbox servers.
 
 **Live demo:** https://issimonmutunga.github.io/datacollector/ (the real autocomplete and scan mapper running in your browser, built from `site/` by `.github/workflows/pages.yml`).

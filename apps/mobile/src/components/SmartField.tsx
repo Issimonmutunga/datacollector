@@ -27,7 +27,7 @@ interface Props {
 const SMALL_LIST = 6;
 
 /**
- * One form question with FastMapper autocomplete: zero-typing suggestions
+ * One form question with fastmapper autocomplete: zero-typing suggestions
  * (history / conditional / last value) appear before the collector types,
  * then fuzzy + semantic + next-word completions as they type.
  */
@@ -141,7 +141,7 @@ export function SmartField({ form, field, value, record, engine, language, onCha
   return (
     <View style={styles.card}>
       {header}
-      <Text style={styles.muted}>“{field.type}” questions are coming in a later FastMapper release.</Text>
+      <Text style={styles.muted}>“{field.type}” questions are coming in a later fastmapper release.</Text>
     </View>
   );
 }

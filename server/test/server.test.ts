@@ -48,7 +48,7 @@ const body = (key: string) =>
 const extract = (app: ReturnType<typeof createApp>, tok: string, key: string) =>
   app.request("/v1/scan/extract", { method: "POST", headers: { authorization: `Bearer ${tok}`, "content-type": "application/json" }, body: body(key) });
 
-describe("FastMapper API", () => {
+describe("fastmapper API", () => {
   it("rejects unknown API keys and issues entitlement tokens to licensed orgs", async () => {
     const { app, apiKey } = setup();
     const bad = await app.request("/v1/auth/token", { method: "POST", headers: { authorization: "Bearer nope" }, body: "{}" });

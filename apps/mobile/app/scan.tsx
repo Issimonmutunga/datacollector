@@ -57,7 +57,7 @@ export default function ScanScreen() {
   if (!perm.granted) {
     return (
       <View style={styles.center}>
-        <Text style={styles.body}>FastMapper needs the camera to read documents.</Text>
+        <Text style={styles.body}>fastmapper needs the camera to read documents.</Text>
         <Pressable style={styles.primary} onPress={requestPerm}>
           <Text style={styles.primaryText}>Allow camera</Text>
         </Pressable>

@@ -17,7 +17,7 @@ export async function setApiUrl(url: string): Promise<void> {
 export const getToken = () => SecureStore.getItemAsync(TOKEN_KEY);
 
 /**
- * Activate FastMapper Pro with the org key the admin provisioned (no in-app
+ * Activate fastmapper Pro with the org key the admin provisioned (no in-app
  * purchase: org licences are sold off-store — App Store 3.1.3(c), Play
  * "consumption-only"). Token is refreshed whenever online.
  */

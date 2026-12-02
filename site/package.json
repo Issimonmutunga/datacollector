@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "FastMapper project site with live in-browser demos of the core engine",
+  "description": "fastmapper project site with live in-browser demos of the core engine",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

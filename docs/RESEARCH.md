@@ -1,11 +1,11 @@
-# FastMapper — Research & Architecture Decisions
+# fastmapper — Research & Architecture Decisions
 
 _Research date: 2 December 2026. Package versions checked against npm on that date. Items marked **[unverified]** could not be confirmed from a primary source and must be tested before we depend on them._
 
-FastMapper is a mobile field data-collection app (ODK / KoboToolbox class) whose single goal is **less work per record for the data collector**. Two levers:
+fastmapper is a mobile field data-collection app (ODK / KoboToolbox class) whose single goal is **less work per record for the data collector**. Two levers:
 
 1. **Smart autocomplete (free tier)** — every input predicts what the collector is about to type, from their own history, from related fields in the record, and from fuzzy / semantic search over choice lists.
-2. **Scan to autocomplete (paid tier)** — point the camera at an ID, paper form, label, meter, receipt or signboard; FastMapper fills the form and asks a human to confirm only the fields it is unsure of.
+2. **Scan to autocomplete (paid tier)** — point the camera at an ID, paper form, label, meter, receipt or signboard; fastmapper fills the form and asks a human to confirm only the fields it is unsure of.
 
 ---
 
@@ -23,7 +23,7 @@ FastMapper is a mobile field data-collection app (ODK / KoboToolbox class) whose
 
 **Documented pain points** (ODK & Kobo forums): huge select lists (villages, facilities, agents — 15k–180k rows) that lag or crash low-end phones; duplicate submissions (~0.5% at Kobo); bad GPS on cheap devices; transcription errors and fabricated data; Android-version cut-offs stranding old devices.
 
-**White space FastMapper targets**
+**White space fastmapper targets**
 
 1. **Offline, on-device scan-to-fill.** Nobody in the NGO/XLSForm segment ships it; Survey123's is cloud-only.
 2. **Instant fuzzy + semantic search over 100k-row choice lists** on 3 GB phones.
@@ -31,7 +31,7 @@ FastMapper is a mobile field data-collection app (ODK / KoboToolbox class) whose
 4. **Confidence-scored validation with evidence crops** — collectors check only amber/red fields; supervisors get audit provenance.
 5. **Duplicate detection at capture time.**
 
-**XLSForm compatibility is effectively mandatory** for NGOs / research / government. FastMapper must read XLSForm and submit over OpenRosa to existing ODK Central and KoboToolbox servers so switching cost is ~zero.
+**XLSForm compatibility is effectively mandatory** for NGOs / research / government. fastmapper must read XLSForm and submit over OpenRosa to existing ODK Central and KoboToolbox servers so switching cost is ~zero.
 
 ## 2. Autocomplete & embeddings
 
@@ -129,7 +129,7 @@ Camera / doc scanner ─► ML Kit OCR (lines + boxes, offline)
 ## 5. Monetisation
 
 - **Free**: full collection app, XLSForm, offline, smart autocomplete, fuzzy search for big lists.
-- **FastMapper Pro (scan)**: org-level pooled scan allowance; **soft cap, never a hard stop mid-survey** (Zoho's "credits ran out, type it yourself" is a trap).
+- **fastmapper Pro (scan)**: org-level pooled scan allowance; **soft cap, never a hard stop mid-survey** (Zoho's "credits ran out, type it yourself" is a trap).
   - Hypothesis to validate with buyers: ~500 scans/mo free trial pool; packs ~$10–20 per 1,000–2,000 scans; flat project/org licences for grant budgets; nonprofit discount.
   - On-device scans are ~free to serve → margin comes from cloud escalations and document templates (IDs, meters).
 - Entitlement is a short-lived signed token cached on device with a **14-day offline grace period**. Cloud scans decrement quota atomically server-side with an idempotency key; on-device scans are soft-metered on next sync.

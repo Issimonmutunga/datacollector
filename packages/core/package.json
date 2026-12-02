@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Platform-agnostic FastMapper engine: forms, autocomplete, embeddings, scan-to-field mapping",
+  "description": "Platform-agnostic fastmapper engine: forms, autocomplete, embeddings, scan-to-field mapping",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "exports": {

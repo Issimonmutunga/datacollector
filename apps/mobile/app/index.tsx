@@ -50,7 +50,7 @@ export default function Home() {
     <ScrollView contentContainerStyle={styles.page}>
       <Pressable onPress={() => router.push("/account")} style={[styles.banner, access.allowed ? styles.bannerPro : null]}>
         <Text style={[styles.bannerTitle, access.allowed && { color: colors.primaryText }]}>
-          {access.allowed ? `FastMapper Pro active${access.mode === "grace" ? " (offline grace)" : ""}` : "Unlock Scan to fill"}
+          {access.allowed ? `fastmapper Pro active${access.mode === "grace" ? " (offline grace)" : ""}` : "Unlock Scan to fill"}
         </Text>
         <Text style={[styles.bannerSub, access.allowed && { color: colors.primaryText }]}>
           {access.allowed ? "Point the camera at an ID, form or label to fill questions automatically." : "Fill whole forms from a photo — your org admin can activate Pro."}

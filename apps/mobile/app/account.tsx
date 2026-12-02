@@ -6,7 +6,7 @@ import { useAppState } from "../src/lib/AppState";
 import { getOdkTarget, setOdkTarget } from "../src/lib/odk";
 
 /**
- * Paywall + settings. FastMapper Pro is sold to organisations off-store, so
+ * Paywall + settings. fastmapper Pro is sold to organisations off-store, so
  * the app only *activates* a licence (no purchase UI) — compliant with App
  * Store 3.1.3(c) enterprise services and Google Play consumption-only rules.
  */
@@ -30,7 +30,7 @@ export default function Account() {
       const claims = await activate(orgKey.trim(), userId.trim());
       await refreshAccess();
       Alert.alert(
-        claims.features.includes("scan_autocomplete") ? "FastMapper Pro active" : "Activated",
+        claims.features.includes("scan_autocomplete") ? "fastmapper Pro active" : "Activated",
         claims.features.includes("scan_autocomplete")
           ? `Scan to fill is on. ${claims.scanQuota ?? 0} cloud checks left this month for your organisation.`
           : "Your organisation doesn't have Scan to fill yet — ask your admin.",
@@ -47,7 +47,7 @@ export default function Account() {
       <View style={styles.hero}>
         <Text style={styles.heroTitle}>Scan to fill</Text>
         <Text style={styles.heroBody}>
-          Point your camera at an ID card, a paper form, a meter or a product label. FastMapper reads it on your phone — even offline — fills the
+          Point your camera at an ID card, a paper form, a meter or a product label. fastmapper reads it on your phone — even offline — fills the
           questions, and only asks you to check the answers it isn't sure about.
         </Text>
         {["Reads ID card & passport MRZ with check-digit verification", "English, French & Swahili labels", "Shows where each answer came from", "Cloud double-check for hard fields when online"].map((b) => (
@@ -72,7 +72,7 @@ export default function Account() {
       </Pressable>
 
       <Text style={styles.h2}>Servers</Text>
-      <Text style={styles.label}>FastMapper API</Text>
+      <Text style={styles.label}>fastmapper API</Text>
       <TextInput style={styles.input} value={server} onChangeText={setServer} autoCapitalize="none" autoCorrect={false} />
       <Text style={styles.label}>ODK Central / Kobo submission link</Text>
       <TextInput

@@ -47,7 +47,7 @@ const DEFAULT_WEIGHTS: Record<SuggestionSource, number> = {
 };
 
 /**
- * FastMapper's autocomplete: several cheap generators, fused with weighted
+ * fastmapper's autocomplete: several cheap generators, fused with weighted
  * Reciprocal Rank Fusion. See docs/RESEARCH.md §2 for why this beats a single
  * neural model on low-end phones.
  */

@@ -13,4 +13,4 @@ const vision = new ClaudeVisionProvider();
 const app = createApp({ store, signer, vision });
 
 const port = Number(process.env.PORT ?? 8787);
-serve({ fetch: app.fetch, port }, (info) => console.log(`FastMapper API on http://localhost:${info.port}`));
+serve({ fetch: app.fetch, port }, (info) => console.log(`fastmapper API on http://localhost:${info.port}`));

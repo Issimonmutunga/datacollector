@@ -3,7 +3,7 @@ import type { OcrResult } from "@fastmapper/core";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 
 /**
- * On-device OCR (Google ML Kit on Android, ML Kit iOS build) → FastMapper's
+ * On-device OCR (Google ML Kit on Android, ML Kit iOS build) → fastmapper's
  * engine-agnostic OcrResult. Runs fully offline.
  *
  * ML Kit does not expose per-line confidence through this module, so lines

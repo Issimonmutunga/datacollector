@@ -16,7 +16,7 @@ export default function RootLayout() {
             contentStyle: { backgroundColor: colors.bg },
           }}
         >
-          <Stack.Screen name="index" options={{ title: "FastMapper" }} />
+          <Stack.Screen name="index" options={{ title: "fastmapper" }} />
           <Stack.Screen name="form/[formId]" options={{ title: "Collect" }} />
           <Stack.Screen name="scan" options={{ title: "Scan to fill", presentation: "modal" }} />
           <Stack.Screen name="account" options={{ title: "Account & Pro" }} />

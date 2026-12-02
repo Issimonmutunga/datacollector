@@ -2,7 +2,7 @@
   "name": "fastmapper",
   "private": true,
   "version": "0.1.0",
-  "description": "FastMapper — field data collection with smart autocomplete and scan-to-fill",
+  "description": "fastmapper — field data collection with smart autocomplete and scan-to-fill",
   "workspaces": [
     "packages/*",
     "server",

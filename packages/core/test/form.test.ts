@@ -21,7 +21,7 @@ describe("parseXlsForm", () => {
     expect(sub.choiceFilter).toBe("county=${county}");
   });
 
-  it("reads FastMapper extension columns", () => {
+  it("reads fastmapper extension columns", () => {
     expect(form.fields.find((f) => f.name === "id_no")!.synonyms).toEqual(["ID No.", "Kitambulisho"]);
     expect(form.fields.find((f) => f.name === "notes")!.scannable).toBe(false);
     expect(form.fields.find((f) => f.name === "location")!.scannable).toBe(false);
