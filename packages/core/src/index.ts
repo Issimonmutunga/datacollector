@@ -13,3 +13,4 @@ export * from "./scan/concepts";
 export * from "./scan/mapper";
 export * from "./scan/escalation";
 export * from "./entitlements";
+export * from "./samples";

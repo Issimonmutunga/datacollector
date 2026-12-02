@@ -57,6 +57,17 @@ describe("AutocompleteEngine", () => {
     expect(sub[0]?.sources).toContain("conditional");
   });
 
+  it("does not let the single most recent value beat stronger conditional evidence", () => {
+    const h = new HistoryStore();
+    const now = Date.UTC(2026, 11, 1);
+    for (let i = 0; i < 6; i++) h.recordSubmission(form, { county: "kiambu", subcounty: "limuru" }, now - (10 - i) * 3_600_000);
+    h.recordSubmission(form, { county: "kiambu", subcounty: "thika" }, now);
+    const engine = new AutocompleteEngine(h);
+    engine.prepare(form);
+    const sub = engine.suggest({ form, field: field("subcounty"), input: "", record: { county: "kiambu" }, now });
+    expect(sub[0]?.value).toBe("limuru");
+  });
+
   it("completes free text word-by-word from the collector's own phrasing", () => {
     const h = new HistoryStore();
     const enumField = field("enumerator");

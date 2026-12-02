@@ -6,6 +6,8 @@
 - **Scan to fill (FastMapper Pro)** — photograph an ID card, paper form, meter or label. FastMapper reads it **on the phone, offline**, fills the form, and asks the collector to check only the answers it isn't sure about (green / amber / red), showing where each answer came from.
 - **Drop-in for existing teams** — reads **XLSForm** and submits over **OpenRosa** to ODK Central / KoboToolbox servers.
 
+**Live demo:** https://issimonmutunga.github.io/datacollector/ (the real autocomplete and scan mapper running in your browser, built from `site/` by `.github/workflows/pages.yml`).
+
 Why these choices: see **[docs/RESEARCH.md](docs/RESEARCH.md)** (competitors, vision models, embeddings, stack, monetisation).
 
 ## Repository layout
@@ -22,6 +24,7 @@ packages/core     Platform-agnostic engine (TypeScript, zero deps, unit-tested)
   entitlements.ts   Scan paywall gate (signed token, 14-day offline grace)
 server            Node API: entitlement tokens, per-org scan metering, cloud vision (Claude)
 apps/mobile       Expo SDK 58 / React Native app (expo-router, expo-sqlite, ML Kit OCR)
+site              Vite project site with live in-browser demos (deployed to GitHub Pages)
 docs              Research & architecture decisions
 ```
 

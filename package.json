@@ -6,7 +6,8 @@
   "workspaces": [
     "packages/*",
     "server",
-    "apps/*"
+    "apps/*",
+    "site"
   ],
   "scripts": {
     "test": "vitest run",

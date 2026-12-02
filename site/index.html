@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FastMapper — field data collection that does the typing for you</title>
+    <meta name="description" content="Offline-first mobile data collection with smart autocomplete and scan-to-fill. XLSForm and ODK Central / KoboToolbox compatible." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230F6E56'/><path d='M9 22V10h12M9 16h9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/></svg>" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap top-inner">
+        <a class="brand" href="#"><span class="logo" aria-hidden="true">F</span>FastMapper</a>
+        <nav>
+          <a href="#autocomplete">Autocomplete</a>
+          <a href="#scan">Scan to fill</a>
+          <a href="#how">How it works</a>
+          <a href="https://github.com/Issimonmutunga/datacollector">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero wrap">
+        <p class="eyebrow">Open source · Offline-first · XLSForm compatible</p>
+        <h1>Field data collection that does the typing for you.</h1>
+        <p class="lede">
+          FastMapper predicts every answer from what your collectors have entered before and what's already in the record. With <strong>Scan to fill</strong>, it reads IDs, paper forms, meters and labels <em>on the phone, offline</em>, and only asks a person to check the answers it isn't sure about.
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="#autocomplete">Try the live demos</a>
+          <a class="btn" href="https://github.com/Issimonmutunga/datacollector/blob/main/docs/RESEARCH.md">Read the research</a>
+        </div>
+        <ul class="facts">
+          <li><b>0 MB</b><span>model download for autocomplete</span></li>
+          <li><b>100k+</b><span>row choice lists, typo-tolerant</span></li>
+          <li><b>EN · FR · SW</b><span>labels matched across languages</span></li>
+          <li><b>ODK / Kobo</b><span>submits over OpenRosa</span></li>
+        </ul>
+        <p class="note">Every demo below runs FastMapper's real engine (<code>@fastmapper/core</code>) in your browser. Nothing is sent anywhere.</p>
+      </section>
+
+      <section id="autocomplete" class="wrap demo">
+        <div class="demo-head">
+          <h2>Smart autocomplete</h2>
+          <p>Suggestions come from four signals fused with reciprocal-rank fusion: the collector's <span class="tag history">history</span>, answers <span class="tag conditional">conditional</span> on the rest of the record, fuzzy <span class="tag choices">choices</span> search, and <span class="tag semantic">semantic</span> matching across languages. Free text gets <span class="tag next-word">next-word</span> completion.</p>
+        </div>
+        <div class="panel grid2">
+          <div class="stack">
+            <label>Question
+              <select id="ac-field"></select>
+            </label>
+            <label id="ac-county-wrap">County already answered in this record
+              <select id="ac-county">
+                <option value="">— not answered —</option>
+                <option value="kiambu">Kiambu</option>
+                <option value="nairobi">Nairobi</option>
+                <option value="kisumu">Kisumu</option>
+              </select>
+            </label>
+            <label>Type (or leave empty for zero-typing suggestions)
+              <input id="ac-input" autocomplete="off" spellcheck="false" placeholder="try “limru”, “maji ya bom”, “bore”…" />
+            </label>
+            <div class="row">
+              <button class="btn small" id="ac-history">Simulate 40 past submissions</button>
+              <button class="btn small ghost" id="ac-reset">Reset history</button>
+            </div>
+            <p class="muted small" id="ac-history-status">No history yet: the collector's first day.</p>
+          </div>
+          <div>
+            <p class="out-label">Suggestions</p>
+            <ol class="suggestions" id="ac-out"></ol>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="demo-head">
+            <h3>Search a 100,000-village list</h3>
+            <p>Large <code>select_one_from_file</code> lists freeze or crash low-end phones in today's tools. FastMapper uses an inverted trigram index, so a misspelt search finds the village in milliseconds.</p>
+          </div>
+          <div class="row">
+            <button class="btn small" id="big-build">Build 100k-row list</button>
+            <input id="big-input" autocomplete="off" spellcheck="false" placeholder="try “kangmi gichag”" disabled />
+          </div>
+          <p class="muted small" id="big-status"></p>
+          <ol class="suggestions" id="big-out"></ol>
+        </div>
+      </section>
+
+      <section id="scan" class="wrap demo">
+        <div class="demo-head">
+          <h2>Scan to fill <span class="pro">Pro</span></h2>
+          <p>In the app, Google ML Kit reads the photo on the device. Here you can paste the recognised text yourself, one OCR line per line, and watch the mapper fill the household form with calibrated confidence.</p>
+        </div>
+        <div class="panel grid2">
+          <div class="stack">
+            <div class="row wrap-row">
+              <button class="btn small" data-sample="paper">Paper form</button>
+              <button class="btn small" data-sample="swahili">Swahili form</button>
+              <button class="btn small" data-sample="id">ID card (MRZ)</button>
+              <button class="btn small" data-sample="messy">Messy photo</button>
+            </div>
+            <label>Recognised text
+              <textarea id="scan-input" rows="12" spellcheck="false"></textarea>
+            </label>
+            <p class="muted small">Lines ending in a label (e.g. <code>County</code>) take their value from the next line, like a value printed below a label.</p>
+          </div>
+          <div>
+            <p class="out-label" id="scan-summary">Answers</p>
+            <div class="table-wrap">
+              <table class="results">
+                <thead><tr><th>Question</th><th>Answer</th><th>Status</th></tr></thead>
+                <tbody id="scan-out"></tbody>
+              </table>
+            </div>
+            <div class="legend">
+              <span><i class="dot green"></i>Auto-filled</span>
+              <span><i class="dot amber"></i>Collector taps to confirm</span>
+              <span><i class="dot red"></i>Shown, never auto-applied</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="how" class="wrap">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li><b>Read on the phone.</b> ML Kit OCR runs offline and is free. A document scanner crops and straightens the page.</li>
+          <li><b>Map with rules you can audit.</b> Labels are matched to questions using the form's own labels, <code>fastmapper::synonyms</code> and an EN/FR/SW dictionary. Values are checked by type: dates, numbers, E.164 phones, choice lists and ICAO MRZ check digits.</li>
+          <li><b>Score every answer.</b> Confidence combines label match, validation and OCR quality. Green fills automatically, amber waits for a tap, red is never applied.</li>
+          <li><b>Escalate only the hard fields.</b> When online, only non-green fields go to a cloud vision model, with a JSON schema generated from the form. Answers that can't be found in the photo's text are treated as hallucinations.</li>
+          <li><b>Keep the evidence.</b> Each answer stores its source text, crop and model for supervisor audit.</li>
+        </ol>
+        <div class="panel grid3">
+          <div><h3>Free</h3><p>Full offline collection, XLSForm import, smart autocomplete, fast search over huge lists, ODK Central / Kobo submission.</p></div>
+          <div><h3>Pro: Scan to fill</h3><p>Licensed per organisation with a pooled monthly scan allowance and a soft cap. A survey never stops because credits ran out.</p></div>
+          <div><h3>Open roadmap</h3><p>On-device vision models for capable phones, multilingual-e5 embeddings, duplicate detection at capture, full ODK XPath.</p></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap foot">
+      <p>FastMapper v0.1 · <a href="https://github.com/Issimonmutunga/datacollector">Source on GitHub</a> · <a href="https://github.com/Issimonmutunga/datacollector/blob/main/docs/RESEARCH.md">Research &amp; decisions</a></p>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

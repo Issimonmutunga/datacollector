@@ -118,17 +118,16 @@ export class AutocompleteEngine {
     ]);
 
     // 2) Conditional on other answers in this record.
-    lists.push([
-      "conditional",
-      this.history
-        .conditionalValues(form, field.name, record)
-        .filter((h) => valueOk(h.value) && matchesInput(h.value))
-        .slice(0, 20)
-        .map((h) => ({ value: h.value, label: labelFor(h.value) })),
-    ]);
+    const conditional = this.history
+      .conditionalValues(form, field.name, record)
+      .filter((h) => valueOk(h.value) && matchesInput(h.value))
+      .slice(0, 20)
+      .map((h) => ({ value: h.value, label: labelFor(h.value) }));
+    lists.push(["conditional", conditional]);
 
-    // 3) Sticky last value (enumerator name, date, village...) when nothing typed.
-    if (!q) {
+    // 3) Sticky last value (enumerator name, date, village...) when nothing typed —
+    //    only without record context; when other answers exist, conditional evidence wins.
+    if (!q && !conditional.length) {
       const last = this.history.lastValue(form.id, field.name);
       if (last !== undefined && valueOk(last)) lists.push(["last", [{ value: last, label: labelFor(last) }]]);
     }
