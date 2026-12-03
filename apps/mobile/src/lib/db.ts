@@ -83,3 +83,13 @@ export async function loadHistory(): Promise<HistoryStore> {
 export async function persistHistory(h: HistoryStore): Promise<void> {
   await kvSet("history", JSON.stringify(h.toJSON()));
 }
+
+export async function submissionsForForm(formId: string, statuses: SubmissionStatus[]): Promise<Submission[]> {
+  if (!statuses.length) return [];
+  const rows = await (await db()).getAllAsync<{ id: string; form_id: string; values_json: string; status: SubmissionStatus; created_at: number; provenance_json: string }>(
+    `SELECT * FROM submissions WHERE form_id = ? AND status IN (${statuses.map(() => "?").join(",")}) ORDER BY created_at`,
+    formId,
+    ...statuses,
+  );
+  return rows.map((r) => ({ id: r.id, formId: r.form_id, values: JSON.parse(r.values_json), status: r.status, createdAt: r.created_at, provenance: JSON.parse(r.provenance_json) }));
+}

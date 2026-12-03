@@ -19,6 +19,7 @@ export default function RootLayout() {
           <Stack.Screen name="index" options={{ title: "fastmapper" }} />
           <Stack.Screen name="form/[formId]" options={{ title: "Collect" }} />
           <Stack.Screen name="scan" options={{ title: "Scan to fill", presentation: "modal" }} />
+          <Stack.Screen name="export/[formId]" options={{ title: "Export" }} />
           <Stack.Screen name="account" options={{ title: "Account & Pro" }} />
         </Stack>
       </AppStateProvider>

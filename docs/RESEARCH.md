@@ -137,9 +137,9 @@ Camera / doc scanner ─► ML Kit OCR (lines + boxes, offline)
 
 ## 6. Roadmap
 
-**v1 (this repo)** — XLSForm subset, offline collection, OpenRosa submit, smart autocomplete (history + cascade + fuzzy + n-gram embeddings + RRF), scan pipeline with ML Kit + rules + confidence tiers, cloud escalation endpoint, entitlement & metering.
+**v1 (this repo)** — XLSForm subset, offline collection, OpenRosa submit, smart autocomplete (history + cascade + fuzzy + n-gram embeddings + RRF), scan pipeline with ML Kit + rules + confidence tiers, cloud escalation endpoint, entitlement & metering. GPS geopoint / geotrace / geoshape capture (walk or tap-per-corner, accuracy gate, mock-location rejection) with GeoJSON (RFC 7946) and CSV/WKT export.
 
-**v1.1** — VisionCamera live OCR mode, document scanner, MRZ/barcode templates, evidence crops, duplicate detection, accept/reject logging.
+**v1.1** — offline basemap under GPS capture (MapLibre + MBTiles/PMTiles), GeoPackage export, snapping to existing features, VisionCamera live OCR mode, document scanner, MRZ/barcode templates, evidence crops, duplicate detection, accept/reject logging.
 
 **v2** — multilingual-e5-small on-device; on-device VLM tier for ≥6 GB devices; PP-OCRv6 for more scripts; learned ranker; `@getodk/xforms-engine` for full XForm spec; fine-tune a small VLM on validated corrections (with consent).
 

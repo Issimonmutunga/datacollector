@@ -17,6 +17,8 @@ export function sampleHouseholdForm(): FormSchema {
       { type: "select_one subcounty", name: "subcounty", "label::English (en)": "Sub-county", choice_filter: "county=${county}" },
       { type: "integer", name: "hh_size", "label::English (en)": "Household size" },
       { type: "select_one water", name: "water_source", "label::English (en)": "Main water source" },
+      { type: "geopoint", name: "hh_location", "label::English (en)": "Household location", "label::Kiswahili (sw)": "Mahali pa kaya" },
+      { type: "geoshape", name: "farm_plot", "label::English (en)": "Farm plot boundary", "label::Kiswahili (sw)": "Mpaka wa shamba" },
       { type: "text", name: "notes", "label::English (en)": "Notes", "fastmapper::scan": "no" },
     ],
     choices: [

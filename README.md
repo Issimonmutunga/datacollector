@@ -4,6 +4,7 @@
 
 - **Smart autocomplete (free)** — every question predicts its answer from the collector's own history, from other answers in the record (village → ward → county, household carry-forward), and from typo-tolerant, multilingual search over choice lists of 100k+ rows.
 - **Scan to fill (fastmapper Pro)** — photograph an ID card, paper form, meter or label. fastmapper reads it **on the phone, offline**, fills the form, and asks the collector to check only the answers it isn't sure about (green / amber / red), showing where each answer came from.
+- **GPS points, lines and areas (free)** — `geopoint`, `geotrace` and `geoshape` questions record from the phone's GPS, either by walking the boundary or by tapping at each corner, with accuracy limits and fake-GPS rejection. Areas show hectares/acres and a to-scale outline. Records export to **GeoJSON** (one layer per GPS question) and **CSV** (points as lat/lon columns, lines and areas as WKT), saved to a folder on the phone or shared.
 - **Drop-in for existing teams** — reads **XLSForm** and submits over **OpenRosa** to ODK Central / KoboToolbox servers.
 
 **Live demo:** https://issimonmutunga.github.io/datacollector/ (the real autocomplete and scan mapper running in your browser, built from `site/` by `.github/workflows/pages.yml`).
@@ -81,9 +82,15 @@ The emulator reaches the local API at `http://10.0.2.2:8787` (change it in **Acc
 |---|---|---|
 | `fastmapper::synonyms` | `ID No.;Kitambulisho` | Extra labels the scanner looks for |
 | `fastmapper::scan` | `no` | Never fill this question from a scan |
+| `parameters` | `capture-accuracy=3` | GPS point: save automatically at this accuracy in metres (default 5) |
+| `parameters` | `warning-accuracy=10` | GPS: ignore readings worse than this (default 20) |
+| `parameters` | `min-distance=8` | Line/area in walk mode: metres between points (default 5) |
+| `parameters` | `allow-mock-accuracy=true` | Accept locations from fake-GPS apps (refused by default) |
+
+Geometries are stored in ODK's own format (`lat lon alt acc;…`), so submissions to ODK Central / Kobo need no conversion. Exports use WGS 84 (EPSG:4326), with GeoJSON polygons wound counter-clockwise per RFC 7946.
 
 Choice lists may also carry a `synonyms` column for multilingual / colloquial matching.
 
 ## Status
 
-v0.1 — core engine and server are covered by unit tests. The mobile app passes the typecheck and bundles for Android, but has not yet been tested on a device. Not yet supported: repeats, full XPath (`relevant` / `constraint` / `calculate`), geopoint/media questions. See the roadmap in [docs/RESEARCH.md](docs/RESEARCH.md#6-roadmap).
+v0.1 — core engine and server are covered by unit tests. The mobile app passes the typecheck and bundles for Android, but has not yet been tested on a device. Not yet supported: repeats, full XPath (`relevant` / `constraint` / `calculate`), media questions, and a basemap behind GPS capture (the outline is drawn without map tiles). See the roadmap in [docs/RESEARCH.md](docs/RESEARCH.md#6-roadmap).

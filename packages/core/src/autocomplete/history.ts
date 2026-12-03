@@ -25,6 +25,8 @@ export interface HistorySnapshot {
 
 const MAX_VALUE_LEN = 80;
 const PARENT_TYPES = new Set(["select_one", "text", "integer"]);
+/** Answers that are never worth suggesting again (coordinates, media paths). */
+const NO_HISTORY_TYPES = new Set(["geopoint", "geotrace", "geoshape", "image", "audio"]);
 
 export class HistoryStore {
   private values = new Map<string, Map<string, UsageStat>>();
@@ -47,7 +49,7 @@ export class HistoryStore {
   recordSubmission(form: FormSchema, record: RecordValues, now = Date.now()): void {
     const answered = form.fields.filter((f) => {
       const v = record[f.name];
-      return v !== undefined && v !== "" && v.length <= MAX_VALUE_LEN;
+      return v !== undefined && v !== "" && v.length <= MAX_VALUE_LEN && !NO_HISTORY_TYPES.has(f.type);
     });
     for (const f of answered) {
       const v = record[f.name]!;

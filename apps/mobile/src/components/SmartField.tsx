@@ -1,14 +1,17 @@
 import {
   choicesFor,
+  isGeoKind,
   labelOf,
   type AutocompleteEngine,
   type FormField,
+  type GeoKind,
   type FormSchema,
   type RecordValues,
   type Tier,
 } from "@fastmapper/core";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { GeoField } from "./GeoField";
 import { colors, tierColors } from "./theme";
 
 interface Props {
@@ -63,6 +66,10 @@ export function SmartField({ form, field, value, record, engine, language, onCha
       ) : null}
     </View>
   );
+
+  if (isGeoKind(field.type)) {
+    return <GeoField field={field as FormField & { type: GeoKind }} value={value} onChange={onChange} header={header} />;
+  }
 
   if (field.type === "select_one" || field.type === "select_multiple") {
     const selected = new Set((value ?? "").split(" ").filter(Boolean));

@@ -3,6 +3,8 @@ export * from "./similarity";
 export * from "./embeddings";
 export * from "./form";
 export * from "./openrosa";
+export * from "./geo";
+export * from "./export";
 export * from "./choiceIndex";
 export * from "./autocomplete/history";
 export * from "./autocomplete/engine";

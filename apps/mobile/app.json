@@ -9,7 +9,11 @@
     "newArchEnabled": true,
     "android": {
       "package": "com.fastmapper.app",
-      "permissions": ["CAMERA", "ACCESS_FINE_LOCATION"]
+      "permissions": [
+        "CAMERA",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ]
     },
     "ios": {
       "bundleIdentifier": "com.fastmapper.app",
@@ -25,7 +29,14 @@
         {
           "cameraPermission": "fastmapper uses the camera to scan documents, labels and meters and fill your form for you."
         }
-      ]
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "fastmapper uses your location to record GPS points, lines and areas for the questions that ask for them."
+        }
+      ],
+      "expo-sharing"
     ],
     "extra": {
       "apiUrl": "http://10.0.2.2:8787"

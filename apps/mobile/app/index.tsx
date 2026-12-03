@@ -61,9 +61,14 @@ export default function Home() {
       {forms.map((f) => (
         <Pressable key={f.id} style={styles.row} onPress={() => router.push({ pathname: "/form/[formId]", params: { formId: f.id } })}>
           <Text style={styles.rowTitle}>{f.title}</Text>
-          <Text style={styles.rowSub}>
-            {f.fields.filter((x) => x.type !== "note").length} questions · v{f.version}
-          </Text>
+          <View style={styles.rowFoot}>
+            <Text style={styles.rowSub}>
+              {f.fields.filter((x) => x.type !== "note").length} questions · v{f.version}
+            </Text>
+            <Pressable hitSlop={10} onPress={() => router.push({ pathname: "/export/[formId]", params: { formId: f.id } })}>
+              <Text style={styles.link}>Export</Text>
+            </Pressable>
+          </View>
         </Pressable>
       ))}
       <Pressable style={styles.secondary} onPress={importForm}>
@@ -91,6 +96,8 @@ const styles = StyleSheet.create({
   row: { backgroundColor: colors.card, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: colors.border, gap: 8 },
   rowTitle: { fontSize: 16, fontWeight: "600", color: colors.text },
   rowSub: { color: colors.muted },
+  rowFoot: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  link: { color: colors.primary, fontWeight: "700" },
   secondary: { padding: 14, borderRadius: 12, borderWidth: 1, borderStyle: "dashed", borderColor: colors.primary, alignItems: "center" },
   secondaryText: { color: colors.primary, fontWeight: "600" },
   primary: { backgroundColor: colors.primary, borderRadius: 10, paddingVertical: 12, alignItems: "center" },

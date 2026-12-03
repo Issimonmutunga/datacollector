@@ -18,6 +18,8 @@ export type FieldType =
   | "select_one"
   | "select_multiple"
   | "geopoint"
+  | "geotrace"
+  | "geoshape"
   | "image"
   | "audio"
   | "barcode"
@@ -45,6 +47,8 @@ export interface FormField {
   relevant?: string;
   calculation?: string;
   defaultValue?: string;
+  /** XLSForm `parameters` column, e.g. `capture-accuracy=5 min-distance=3`. */
+  parameters?: Record<string, string>;
   /** Extra aliases used by the scan mapper ("fastmapper::synonyms" column, `;`-separated). */
   synonyms: string[];
   /** false when "fastmapper::scan" = no. Defaults to true for scannable types. */
@@ -116,6 +120,13 @@ function normalizeHeaders(rows: Row[] | undefined): Row[] {
   });
 }
 
+/** `capture-accuracy=5 min-distance=3` → { "capture-accuracy": "5", "min-distance": "3" } */
+function parseParameters(raw: string): Record<string, string> | undefined {
+  const out: Record<string, string> = {};
+  for (const m of raw.matchAll(/([\w-]+)\s*=\s*(\S+)/g)) out[m[1]!.toLowerCase()] = m[2]!;
+  return Object.keys(out).length ? out : undefined;
+}
+
 function isTruthy(v: string): boolean {
   return ["yes", "true", "true()", "1", "y"].includes(v.toLowerCase());
 }
@@ -138,7 +149,7 @@ function parseType(raw: string): { type: FieldType | "begin_group" | "end_group"
   }
   const simple: Record<string, FieldType> = {
     text: "text", string: "text", integer: "integer", int: "integer", decimal: "decimal",
-    date: "date", time: "time", datetime: "datetime", geopoint: "geopoint", image: "image",
+    date: "date", time: "time", datetime: "datetime", geopoint: "geopoint", geotrace: "geotrace", geoshape: "geoshape", image: "image",
     photo: "image", audio: "audio", barcode: "barcode", note: "note", calculate: "calculate",
     acknowledge: "acknowledge", hidden: "hidden", start: "hidden", end: "hidden", today: "hidden",
     deviceid: "hidden", username: "hidden", phonenumber: "hidden", audit: "hidden",
@@ -196,6 +207,7 @@ export function parseXlsForm(sheets: XlsFormSheets): FormSchema {
       relevant: cell(row, "relevant") || undefined,
       calculation: cell(row, "calculation") || undefined,
       defaultValue: cell(row, "default") || undefined,
+      parameters: parseParameters(cell(row, "parameters")),
       synonyms,
       scannable: scanFlag ? isTruthy(scanFlag) : SCANNABLE_TYPES.has(parsed.type),
     });
