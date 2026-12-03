@@ -1,7 +1,7 @@
-import { useFocusEffect, useRouter } from "expo-router";
+import { Stack, useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { colors } from "../src/components/theme";
+import { base, useStyles, useTheme, type Palette } from "../src/components/theme";
 import { useAppState } from "../src/lib/AppState";
 import { submissionsByStatus } from "../src/lib/db";
 import { submitOutbox } from "../src/lib/odk";
@@ -9,25 +9,42 @@ import { pickAndParseXlsForm } from "../src/lib/xlsform";
 
 export default function Home() {
   const router = useRouter();
-  const { ready, forms, addForm, access } = useAppState();
+  const { c, scheme, toggle } = useTheme();
+  const b = useStyles(base);
+  const s = useStyles(makeStyles);
+  const { ready, forms, addForm } = useAppState();
   const [outbox, setOutbox] = useState(0);
   const [busy, setBusy] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
-      submissionsByStatus("final").then((s) => setOutbox(s.length));
+      submissionsByStatus("final").then((x) => setOutbox(x.length));
     }, []),
   );
 
-  if (!ready) return <ActivityIndicator style={{ marginTop: 48 }} />;
+  const header = (
+    <Stack.Screen
+      options={{
+        headerRight: () => (
+          <View style={s.headerBtns}>
+            <Pressable onPress={toggle} hitSlop={10} accessibilityLabel={scheme === "dark" ? "Light mode" : "Dark mode"}>
+              <Text style={s.icon}>{scheme === "dark" ? "☀︎" : "☾"}</Text>
+            </Pressable>
+            <Pressable onPress={() => router.push("/account")} hitSlop={10} accessibilityLabel="Settings">
+              <Text style={s.icon}>{"⚙︎"}</Text>
+            </Pressable>
+          </View>
+        ),
+      }}
+    />
+  );
+
+  if (!ready) return <ActivityIndicator style={{ marginTop: 48 }} color={c.text} />;
 
   const importForm = async () => {
     try {
       const f = await pickAndParseXlsForm();
-      if (f) {
-        await addForm(f);
-        Alert.alert("Form imported", `${f.title} — ${f.fields.length} questions`);
-      }
+      if (f) await addForm(f);
     } catch (e) {
       Alert.alert("Couldn't import", String((e as Error).message));
     }
@@ -37,69 +54,54 @@ export default function Home() {
     setBusy(true);
     try {
       const r = await submitOutbox(new Map(forms.map((f) => [f.id, f])));
-      Alert.alert("Sync", `${r.sent} sent${r.failed ? `, ${r.failed} failed (will retry)` : ""}`);
+      if (r.failed) Alert.alert("Not all sent", `${r.sent} sent, ${r.failed} will retry.`);
       setOutbox((await submissionsByStatus("final")).length);
     } catch (e) {
-      Alert.alert("Sync", String((e as Error).message));
+      Alert.alert("Couldn't send", String((e as Error).message));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.page}>
-      <Pressable onPress={() => router.push("/account")} style={[styles.banner, access.allowed ? styles.bannerPro : null]}>
-        <Text style={[styles.bannerTitle, access.allowed && { color: colors.primaryText }]}>
-          {access.allowed ? `fastmapper Pro active${access.mode === "grace" ? " (offline grace)" : ""}` : "Unlock Scan to fill"}
-        </Text>
-        <Text style={[styles.bannerSub, access.allowed && { color: colors.primaryText }]}>
-          {access.allowed ? "Point the camera at an ID, form or label to fill questions automatically." : "Fill whole forms from a photo — your org admin can activate Pro."}
-        </Text>
-      </Pressable>
-
-      <Text style={styles.h2}>Forms</Text>
-      {forms.map((f) => (
-        <Pressable key={f.id} style={styles.row} onPress={() => router.push({ pathname: "/form/[formId]", params: { formId: f.id } })}>
-          <Text style={styles.rowTitle}>{f.title}</Text>
-          <View style={styles.rowFoot}>
-            <Text style={styles.rowSub}>
-              {f.fields.filter((x) => x.type !== "note").length} questions · v{f.version}
-            </Text>
-            <Pressable hitSlop={10} onPress={() => router.push({ pathname: "/export/[formId]", params: { formId: f.id } })}>
-              <Text style={styles.link}>Export</Text>
-            </Pressable>
+    <>
+      {header}
+      <ScrollView contentContainerStyle={b.page}>
+        {forms.map((f, i) => (
+          <View key={f.id}>
+            {i ? <View style={b.divider} /> : null}
+            <View style={s.row}>
+              <Pressable style={s.rowMain} onPress={() => router.push({ pathname: "/form/[formId]", params: { formId: f.id } })}>
+                <Text style={s.rowTitle}>{f.title}</Text>
+              </Pressable>
+              <Pressable hitSlop={10} onPress={() => router.push({ pathname: "/export/[formId]", params: { formId: f.id } })}>
+                <Text style={b.muted}>Export</Text>
+              </Pressable>
+            </View>
           </View>
+        ))}
+        <Pressable onPress={importForm} style={s.add}>
+          <Text style={b.muted}>+ Import form</Text>
         </Pressable>
-      ))}
-      <Pressable style={styles.secondary} onPress={importForm}>
-        <Text style={styles.secondaryText}>+ Import XLSForm (.xlsx)</Text>
-      </Pressable>
-
-      <Text style={styles.h2}>Outbox</Text>
-      <View style={styles.row}>
-        <Text style={styles.rowTitle}>{outbox} finalised record{outbox === 1 ? "" : "s"} waiting</Text>
-        <Pressable style={[styles.primary, (busy || !outbox) && { opacity: 0.5 }]} disabled={busy || !outbox} onPress={send}>
-          <Text style={styles.primaryText}>{busy ? "Sending…" : "Send to server"}</Text>
-        </Pressable>
-      </View>
-    </ScrollView>
+      </ScrollView>
+      {outbox ? (
+        <View style={s.bottom}>
+          <Pressable style={[b.primary, busy && b.disabled]} disabled={busy} onPress={send}>
+            <Text style={b.primaryText}>{busy ? "Sending…" : `Send ${outbox}`}</Text>
+          </Pressable>
+        </View>
+      ) : null}
+    </>
   );
 }
 
-const styles = StyleSheet.create({
-  page: { padding: 16, gap: 8 },
-  banner: { padding: 16, borderRadius: 14, backgroundColor: colors.chip },
-  bannerPro: { backgroundColor: colors.primary },
-  bannerTitle: { fontSize: 17, fontWeight: "700", color: colors.primary },
-  bannerSub: { marginTop: 4, color: colors.text },
-  h2: { fontSize: 13, fontWeight: "700", color: colors.muted, textTransform: "uppercase", marginTop: 16, letterSpacing: 0.5 },
-  row: { backgroundColor: colors.card, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: colors.border, gap: 8 },
-  rowTitle: { fontSize: 16, fontWeight: "600", color: colors.text },
-  rowSub: { color: colors.muted },
-  rowFoot: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  link: { color: colors.primary, fontWeight: "700" },
-  secondary: { padding: 14, borderRadius: 12, borderWidth: 1, borderStyle: "dashed", borderColor: colors.primary, alignItems: "center" },
-  secondaryText: { color: colors.primary, fontWeight: "600" },
-  primary: { backgroundColor: colors.primary, borderRadius: 10, paddingVertical: 12, alignItems: "center" },
-  primaryText: { color: colors.primaryText, fontWeight: "700", fontSize: 16 },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    headerBtns: { flexDirection: "row", gap: 20, alignItems: "center" },
+    icon: { fontSize: 20, color: c.text },
+    row: { flexDirection: "row", alignItems: "center", gap: 12 },
+    rowMain: { flex: 1, paddingVertical: 16 },
+    rowTitle: { fontSize: 17, color: c.text },
+    add: { paddingVertical: 16 },
+    bottom: { padding: 16 },
+  });

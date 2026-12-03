@@ -4,15 +4,15 @@ import {
   labelOf,
   type AutocompleteEngine,
   type FormField,
-  type GeoKind,
   type FormSchema,
+  type GeoKind,
   type RecordValues,
   type Tier,
 } from "@fastmapper/core";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { GeoField } from "./GeoField";
-import { colors, tierColors } from "./theme";
+import { base, tierLabel, useStyles, useTheme } from "./theme";
 
 interface Props {
   form: FormSchema;
@@ -35,6 +35,9 @@ const SMALL_LIST = 6;
  * then fuzzy + semantic + next-word completions as they type.
  */
 export function SmartField({ form, field, value, record, engine, language, onChange, scanTier, onConfirm }: Props) {
+  const { c } = useTheme();
+  const b = useStyles(base);
+  const s = useStyles(makeStyles);
   const label = labelOf(field.label, language, field.name);
   const [focused, setFocused] = useState(false);
   const [query, setQuery] = useState("");
@@ -48,27 +51,28 @@ export function SmartField({ form, field, value, record, engine, language, onCha
     [focused, engine, form, field, input, record, language, isSelect, options.length],
   );
 
-  if (field.type === "note") return <Text style={styles.note}>{label}</Text>;
+  if (field.type === "note") return <Text style={[b.muted, s.block]}>{label}</Text>;
 
   const header = (
-    <View style={styles.headerRow}>
-      <Text style={styles.label}>
+    <View style={s.headerRow}>
+      <Text style={b.label}>
         {label}
-        {field.required ? <Text style={{ color: colors.danger }}> *</Text> : null}
+        {field.required ? <Text style={{ color: c.danger }}> *</Text> : null}
       </Text>
-      {scanTier ? (
-        <Pressable onPress={onConfirm} style={[styles.badge, { backgroundColor: tierColors[scanTier].bg }]} accessibilityLabel="Confirm scanned value">
-          <Text style={{ color: tierColors[scanTier].fg, fontSize: 12, fontWeight: "600" }}>
-            {tierColors[scanTier].label}
-            {scanTier !== "green" ? " · tap to confirm" : ""}
-          </Text>
+      {scanTier && scanTier !== "green" ? (
+        <Pressable onPress={onConfirm} hitSlop={8} style={[s.badge, { backgroundColor: c.tier[scanTier].bg }]} accessibilityLabel="Confirm scanned answer">
+          <Text style={[s.badgeText, { color: c.tier[scanTier].fg }]}>{tierLabel[scanTier]}</Text>
         </Pressable>
       ) : null}
     </View>
   );
 
   if (isGeoKind(field.type)) {
-    return <GeoField field={field as FormField & { type: GeoKind }} value={value} onChange={onChange} header={header} />;
+    return (
+      <View style={s.block}>
+        <GeoField field={field as FormField & { type: GeoKind }} value={value} onChange={onChange} header={header} />
+      </View>
+    );
   }
 
   if (field.type === "select_one" || field.type === "select_multiple") {
@@ -81,64 +85,65 @@ export function SmartField({ form, field, value, record, engine, language, onCha
       onChange(next.size ? [...next].join(" ") : undefined);
     };
     const small = options.length <= SMALL_LIST;
-    const shown = small ? options.map((c) => ({ value: c.name, label: labelOf(c.label, language, c.name) })) : suggestions;
-    const selectedLabels = options.filter((c) => selected.has(c.name)).map((c) => labelOf(c.label, language, c.name));
+    const shown = small ? options.map((o) => ({ value: o.name, label: labelOf(o.label, language, o.name) })) : suggestions;
+    const selectedLabels = options.filter((o) => selected.has(o.name)).map((o) => labelOf(o.label, language, o.name));
     return (
-      <View style={styles.card}>
+      <View style={s.block}>
         {header}
         {!small ? (
-          <>
-            {selectedLabels.length ? <Text style={styles.selected}>✓ {selectedLabels.join(", ")}</Text> : null}
-            <TextInput
-              style={styles.input}
-              placeholder={`Search ${options.length.toLocaleString()} options…`}
-              value={query}
-              onChangeText={setQuery}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              autoCorrect={false}
-            />
-          </>
+          <TextInput
+            style={b.input}
+            placeholder={selectedLabels.length ? selectedLabels.join(", ") : "Search"}
+            placeholderTextColor={selectedLabels.length ? c.text : c.muted}
+            value={query}
+            onChangeText={setQuery}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            autoCorrect={false}
+          />
         ) : null}
-        <View style={styles.chips}>
-          {shown.map((s) => (
-            <Pressable key={s.value} onPress={() => (toggle(s.value), setQuery(""))} style={[styles.chip, selected.has(s.value) && styles.chipOn]}>
-              <Text style={[styles.chipText, selected.has(s.value) && { color: colors.primaryText }]}>{s.label}</Text>
-            </Pressable>
-          ))}
+        <View style={s.chips}>
+          {shown.map((o) => {
+            const on = selected.has(o.value);
+            return (
+              <Pressable key={o.value} onPress={() => (toggle(o.value), setQuery(""))} style={[b.chip, on && b.chipOn]}>
+                <Text style={[b.chipText, on && b.chipTextOn]}>{o.label}</Text>
+              </Pressable>
+            );
+          })}
         </View>
       </View>
     );
   }
 
   if (field.type === "text" || field.type === "integer" || field.type === "decimal" || field.type === "date" || field.type === "barcode") {
+    const chips = suggestions.filter((x) => x.value !== value);
     return (
-      <View style={styles.card}>
+      <View style={s.block}>
         {header}
         <TextInput
-          style={styles.input}
+          style={b.input}
           value={value ?? ""}
           onChangeText={(t) => onChange(t || undefined)}
           onFocus={() => setFocused(true)}
           onBlur={() => setTimeout(() => setFocused(false), 150)}
           keyboardType={field.type === "integer" || field.type === "decimal" ? "numeric" : "default"}
           placeholder={field.type === "date" ? "YYYY-MM-DD" : undefined}
+          placeholderTextColor={c.muted}
           autoCorrect={false}
         />
-        {suggestions.length ? (
-          <View style={styles.chips}>
-            {suggestions
-              .filter((s) => s.value !== value)
-              .map((s) => (
-                <Pressable key={s.value} onPress={() => onChange(s.value)} style={styles.chip}>
-                  <Text style={styles.chipText}>{s.label}</Text>
-                </Pressable>
-              ))}
+        {focused && (chips.length || field.type === "date") ? (
+          <View style={s.chips}>
             {field.type === "date" ? (
-              <Pressable onPress={() => onChange(new Date().toISOString().slice(0, 10))} style={styles.chip}>
-                <Text style={styles.chipText}>Today</Text>
+              <Pressable onPress={() => onChange(new Date().toISOString().slice(0, 10))} style={b.chip}>
+                <Text style={b.chipText}>Today</Text>
               </Pressable>
             ) : null}
+            {chips.map((x) => (
+              <Pressable key={x.value} onPress={() => onChange(x.value)} style={b.chip}>
+                <Text style={b.chipText}>{x.label}</Text>
+              </Pressable>
+            ))}
           </View>
         ) : null}
       </View>
@@ -146,24 +151,18 @@ export function SmartField({ form, field, value, record, engine, language, onCha
   }
 
   return (
-    <View style={styles.card}>
+    <View style={s.block}>
       {header}
-      <Text style={styles.muted}>“{field.type}” questions are coming in a later fastmapper release.</Text>
+      <Text style={b.muted}>Not supported yet</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: 12, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: colors.border },
-  headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8, gap: 8 },
-  label: { fontSize: 16, fontWeight: "600", color: colors.text, flexShrink: 1 },
-  input: { borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: colors.text },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
-  chip: { backgroundColor: colors.chip, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, minHeight: 36, justifyContent: "center" },
-  chipOn: { backgroundColor: colors.primary },
-  chipText: { color: colors.primary, fontSize: 15 },
-  badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  selected: { color: colors.primary, marginBottom: 6, fontWeight: "600" },
-  note: { fontSize: 15, color: colors.muted, marginVertical: 8 },
-  muted: { color: colors.muted },
-});
+const makeStyles = () =>
+  StyleSheet.create({
+    block: { marginBottom: 22 },
+    headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8, gap: 8 },
+    chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
+    badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
+    badgeText: { fontSize: 13, fontWeight: "600" },
+  });

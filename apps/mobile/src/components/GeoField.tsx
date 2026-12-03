@@ -19,7 +19,7 @@ import * as Location from "expo-location";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { ShapeSketch } from "./ShapeSketch";
-import { colors, tierColors } from "./theme";
+import { base, useStyles, useTheme, type Palette } from "./theme";
 
 interface Props {
   field: FormField & { type: GeoKind };
@@ -57,6 +57,9 @@ const accText = (f?: GeoFix) => (f && Number.isFinite(f.acc) ? `±${Math.round(f
  */
 export function GeoField({ field, value, onChange, header }: Props) {
   const kind = field.type;
+  const { c } = useTheme();
+  const b = useStyles(base);
+  const s = useStyles(makeStyles);
   const settings = useMemo(() => captureSettings(field.parameters), [field.parameters]);
   const saved = useMemo(() => parseOdkGeo(value), [value]);
 
@@ -111,11 +114,11 @@ export function GeoField({ field, value, onChange, header }: Props) {
   const start = async () => {
     const perm = await Location.requestForegroundPermissionsAsync();
     if (!perm.granted) {
-      Alert.alert("Location permission needed", "Allow location access in Settings to record GPS positions.");
+      Alert.alert("Allow location access in Settings.");
       return;
     }
     if (!(await Location.hasServicesEnabledAsync())) {
-      Alert.alert("Location is off", "Turn on location (GPS) on this phone, then try again.");
+      Alert.alert("Turn on location.");
       return;
     }
     recorder.current = new GeoRecorder(kind, settings, kind === "geopoint" ? [] : saved);
@@ -127,7 +130,7 @@ export function GeoField({ field, value, onChange, header }: Props) {
     void activateKeepAwakeAsync(KEEP_AWAKE_TAG);
     try {
       sub.current = await Location.watchPositionAsync(
-        { accuracy: Location.Accuracy.BestForNavigation, timeInterval: 1000, distanceInterval: 0, mayShowUserSettingsDialog: true },
+        { accuracy: Location.Accuracy.BestForNavigation, timeInterval: 1000, distanceInterval: 0, mayShowUserSettingsDialog: false },
         onLocation,
         (reason) => Alert.alert("GPS error", reason),
       );
@@ -145,7 +148,7 @@ export function GeoField({ field, value, onChange, header }: Props) {
 
   const done = () => {
     const err = recorder.current.error();
-    if (err) return Alert.alert("Not finished", err);
+    if (err) return Alert.alert(err);
     stopWatching();
     setRecording(false);
     onChange(recorder.current.value());
@@ -155,52 +158,45 @@ export function GeoField({ field, value, onChange, header }: Props) {
     if (!live) return;
     const v = recorder.current.add(live);
     setVerdict(v);
-    if (!v.ok) Alert.alert("Can't use this reading", reasonText(v, live, settings.maxAccuracyM));
+    if (!v.ok) Alert.alert(reasonText(v, live, settings.maxAccuracyM));
     rerender((n) => n + 1);
   };
 
   const clear = () =>
-    Alert.alert("Clear location?", undefined, [
+    Alert.alert("Clear?", undefined, [
       { text: "Keep", style: "cancel" },
       { text: "Clear", style: "destructive", onPress: () => onChange(undefined) },
     ]);
 
   /* ---------- rendering ---------- */
 
-  const status = verdict && !verdict.ok && verdict.reason !== "too-close" ? reasonText(verdict, live, settings.maxAccuracyM) : null;
+  const warning = verdict && !verdict.ok && verdict.reason !== "too-close" ? reasonText(verdict, live, settings.maxAccuracyM) : null;
+  const Warn = () => (warning ? <Text style={[s.warn, { color: c.tier.amber.fg }]}>{warning}</Text> : null);
 
   if (kind === "geopoint") {
     const p = saved[0];
     return (
-      <View style={styles.card}>
+      <View>
         {header}
         {recording ? (
           <>
-            <Text style={styles.big}>{accText(live)}</Text>
-            <Text style={styles.muted}>
-              Saves automatically at ±{settings.autoAcceptAccuracyM} m or better{best ? ` · best so far ${accText(best)}` : ""}
-            </Text>
-            {status ? <Text style={styles.warn}>{status}</Text> : null}
-            <View style={styles.row}>
-              <Btn label={best ? `Use this (${accText(best)})` : "Use this"} primary disabled={!best} onPress={() => best && finishPoint(best)} />
+            <Text style={s.big}>{accText(best ?? live)}</Text>
+            <Warn />
+            <View style={s.row}>
+              <Btn label="Use" primary disabled={!best} onPress={() => best && finishPoint(best)} />
               <Btn label="Cancel" onPress={cancel} />
             </View>
           </>
         ) : p ? (
-          <>
-            <Text style={styles.value}>
-              {p.lat.toFixed(6)}, {p.lon.toFixed(6)}
+          <View style={s.row}>
+            <Text style={[s.value, { flex: 1 }]}>
+              {p.lat.toFixed(6)}, {p.lon.toFixed(6)} <Text style={b.muted}>±{Math.round(p.acc ?? 0)} m</Text>
             </Text>
-            <Text style={styles.muted}>
-              ±{Math.round(p.acc ?? 0)} m{p.alt ? ` · altitude ${Math.round(p.alt)} m` : ""}
-            </Text>
-            <View style={styles.row}>
-              <Btn label="Record again" onPress={start} />
-              <Btn label="Clear" onPress={clear} />
-            </View>
-          </>
+            <Link label="Redo" onPress={start} />
+            <Link label="Clear" onPress={clear} />
+          </View>
         ) : (
-          <Btn label="Record location" primary onPress={start} />
+          <Btn label="Record" onPress={start} />
         )}
       </View>
     );
@@ -210,54 +206,52 @@ export function GeoField({ field, value, onChange, header }: Props) {
   const measure =
     kind === "geoshape"
       ? vs.length >= 3
-        ? `${formatArea(areaSqM([...vs]))} · perimeter ${formatDistance(lengthM(kind, [...vs]))}`
+        ? formatArea(areaSqM([...vs])).replace(/ \(.*\)$/, "")
         : ""
       : vs.length >= 2
         ? formatDistance(lengthM(kind, [...vs]))
         : "";
-  const noun = kind === "geoshape" ? "area" : "line";
 
   return (
-    <View style={styles.card}>
+    <View>
       {header}
       {vs.length ? <ShapeSketch kind={kind} vertices={vs} here={recording ? live : undefined} /> : null}
       {vs.length ? (
-        <Text style={styles.value}>
-          {vs.length} point{vs.length === 1 ? "" : "s"}
-          {measure ? ` · ${measure}` : ""}
-        </Text>
+        <View style={s.row}>
+          <Text style={[s.value, { flex: 1 }]}>
+            {measure || `${vs.length} pt`} <Text style={b.muted}>{measure ? `· ${vs.length} pts` : ""}</Text>
+          </Text>
+          {!recording ? (
+            <>
+              <Link label="Edit" onPress={start} />
+              <Link label="Clear" onPress={clear} />
+            </>
+          ) : null}
+        </View>
       ) : null}
 
       {recording ? (
         <>
-          <View style={styles.row}>
+          <View style={s.row}>
             {(["walk", "tap"] as const).map((m) => (
-              <Pressable key={m} onPress={() => setMode(m)} style={[styles.seg, mode === m && styles.segOn]}>
-                <Text style={[styles.segText, mode === m && { color: colors.primaryText }]}>{m === "walk" ? "Walk the edge" : "Tap at each corner"}</Text>
+              <Pressable key={m} onPress={() => setMode(m)} style={[b.chip, mode === m && b.chipOn]}>
+                <Text style={[b.chipText, mode === m && b.chipTextOn]}>{m === "walk" ? "Walk" : "Tap"}</Text>
               </Pressable>
             ))}
+            <Text style={[b.muted, s.acc]}>{accText(live)}</Text>
           </View>
-          <Text style={styles.muted}>
-            GPS {accText(live)} ·{" "}
-            {mode === "walk" ? `adds a point every ${settings.minDistanceM} m you walk` : "stand on a corner, then tap Add point"}
-          </Text>
-          {status ? <Text style={styles.warn}>{status}</Text> : null}
-          <View style={styles.row}>
-            {mode === "tap" ? <Btn label="Add point here" primary disabled={!live} onPress={addHere} /> : null}
+          <Warn />
+          <View style={s.row}>
+            {mode === "tap" ? <Btn label="Add point" primary disabled={!live} onPress={addHere} /> : null}
             <Btn label="Undo" disabled={!vs.length} onPress={() => (recorder.current.undo(), rerender((n) => n + 1))} />
           </View>
-          <View style={styles.row}>
-            <Btn label={`Save ${noun}`} primary onPress={done} />
+          <View style={s.row}>
+            <Btn label="Save" primary={mode === "walk"} onPress={done} />
             <Btn label="Cancel" onPress={cancel} />
           </View>
         </>
-      ) : vs.length ? (
-        <View style={styles.row}>
-          <Btn label="Continue editing" onPress={start} />
-          <Btn label="Clear" onPress={clear} />
-        </View>
-      ) : (
-        <Btn label={kind === "geoshape" ? "Record area" : "Record line"} primary onPress={start} />
+      ) : vs.length ? null : (
+        <Btn label="Record" onPress={start} />
       )}
     </View>
   );
@@ -265,36 +259,34 @@ export function GeoField({ field, value, onChange, header }: Props) {
 
 function reasonText(v: FixVerdict, fix: GeoFix | undefined, maxAcc: number): string {
   if (v.ok) return "";
-  if (v.reason === "mock") return "A fake-GPS app is active. Its locations are ignored.";
-  if (v.reason === "accuracy") return `Waiting for better GPS (${accText(fix)}, need ±${maxAcc} m). Move into the open, away from buildings and trees.`;
+  if (v.reason === "mock") return "Fake GPS ignored";
+  if (v.reason === "accuracy") return `Weak GPS ${accText(fix)} (need ±${maxAcc} m)`;
   return "";
 }
 
 function Btn({ label, onPress, primary, disabled }: { label: string; onPress: () => void; primary?: boolean; disabled?: boolean }) {
+  const b = useStyles(base);
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      style={[styles.btn, primary ? styles.btnPrimary : styles.btnSecondary, disabled && { opacity: 0.45 }]}
-      accessibilityRole="button"
-    >
-      <Text style={[styles.btnText, primary && { color: colors.primaryText }]}>{label}</Text>
+    <Pressable onPress={onPress} disabled={disabled} style={[primary ? b.primary : b.secondary, { flexGrow: 1 }, disabled && b.disabled]} accessibilityRole="button">
+      <Text style={primary ? b.primaryText : b.secondaryText}>{label}</Text>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: 12, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: colors.border, gap: 6 },
-  row: { flexDirection: "row", gap: 8, marginTop: 6, flexWrap: "wrap" },
-  big: { fontSize: 28, fontWeight: "700", color: colors.text },
-  value: { fontSize: 16, fontWeight: "600", color: colors.text },
-  muted: { color: colors.muted },
-  warn: { color: tierColors.amber.fg, backgroundColor: tierColors.amber.bg, padding: 8, borderRadius: 8 },
-  btn: { flexGrow: 1, borderRadius: 10, paddingVertical: 12, paddingHorizontal: 14, alignItems: "center", minHeight: 44, justifyContent: "center" },
-  btnPrimary: { backgroundColor: colors.primary },
-  btnSecondary: { borderWidth: 1, borderColor: colors.primary },
-  btnText: { color: colors.primary, fontWeight: "700", fontSize: 15 },
-  seg: { flexGrow: 1, borderRadius: 999, borderWidth: 1, borderColor: colors.primary, paddingVertical: 8, alignItems: "center" },
-  segOn: { backgroundColor: colors.primary },
-  segText: { color: colors.primary, fontWeight: "600" },
-});
+function Link({ label, onPress }: { label: string; onPress: () => void }) {
+  const b = useStyles(base);
+  return (
+    <Pressable onPress={onPress} hitSlop={10} accessibilityRole="button">
+      <Text style={b.link}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    row: { flexDirection: "row", gap: 10, marginTop: 8, alignItems: "center", flexWrap: "wrap" },
+    big: { fontSize: 34, fontWeight: "300", color: c.text, marginVertical: 4 },
+    value: { fontSize: 16, color: c.text },
+    acc: { marginLeft: "auto" },
+    warn: { marginTop: 6, fontSize: 14 },
+  });

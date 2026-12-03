@@ -1,7 +1,7 @@
 import type { GeoKind, GeoVertex } from "@fastmapper/core";
 import { View } from "react-native";
 import Svg, { Circle, Polygon, Polyline } from "react-native-svg";
-import { colors } from "./theme";
+import { useTheme } from "./theme";
 
 interface Props {
   kind: GeoKind;
@@ -18,6 +18,7 @@ interface Props {
  * GPS spike before saving.
  */
 export function ShapeSketch({ kind, vertices, here, width = 300, height = 170 }: Props) {
+  const { c } = useTheme();
   const all = here ? [...vertices, here] : [...vertices];
   if (!all.length) return null;
 
@@ -40,17 +41,17 @@ export function ShapeSketch({ kind, vertices, here, width = 300, height = 170 }:
   const h = here ? pt(here) : undefined;
 
   return (
-    <View style={{ alignItems: "center", marginVertical: 8, backgroundColor: colors.bg, borderRadius: 10 }}>
+    <View style={{ alignItems: "center", marginVertical: 8, backgroundColor: c.surface, borderRadius: 12 }}>
       <Svg width={width} height={height} accessibilityLabel={`Outline of ${vertices.length} recorded points`}>
         {kind === "geoshape" && pts.length >= 3 ? (
-          <Polygon points={str} fill={colors.chip} stroke={colors.primary} strokeWidth={2} />
+          <Polygon points={str} fill={c.border} fillOpacity={0.5} stroke={c.text} strokeWidth={2} />
         ) : pts.length >= 2 ? (
-          <Polyline points={str} fill="none" stroke={colors.primary} strokeWidth={2} />
+          <Polyline points={str} fill="none" stroke={c.text} strokeWidth={2} />
         ) : null}
         {pts.map((p, i) => (
-          <Circle key={i} cx={p.x} cy={p.y} r={i === pts.length - 1 ? 4.5 : 3} fill={colors.primary} />
+          <Circle key={i} cx={p.x} cy={p.y} r={i === pts.length - 1 ? 4.5 : 3} fill={c.text} />
         ))}
-        {h ? <Circle cx={h.x} cy={h.y} r={6} fill="none" stroke={colors.danger} strokeWidth={2} /> : null}
+        {h ? <Circle cx={h.x} cy={h.y} r={6} fill="none" stroke={c.danger} strokeWidth={2} /> : null}
       </Svg>
     </View>
   );
